@@ -141,3 +141,17 @@ export type Account = {
   app: AppMeta
   lastUsed: string
 }
+
+export type BlockedObject = {
+  key: Hash256
+  reason: string
+  createdAt: string
+}
+
+export type ObjectAccount = {
+  accountKey: PublicKey
+  connectKey: string
+  // Set when the object is pinned through a space, accountKey is then the
+  // space's owner.
+  spaceKey?: PublicKey
+}
