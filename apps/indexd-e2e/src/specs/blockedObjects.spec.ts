@@ -11,6 +11,7 @@ import {
 import {
   closeSidePanel,
   confirmDialog,
+  failSidePanelSave,
   getRow,
   saveSidePanel,
   selectRow,
@@ -59,6 +60,29 @@ test('edit the reason of a blocked object', async ({ page }) => {
   await page.reload()
   await expect(getRow(page, 'dmca-5678')).toBeVisible()
   await expect(getRow(page, 'dmca-1234')).toBeHidden()
+})
+
+test('keep the reason when saving it fails', async ({ page }) => {
+  await navigateToBlockedObjects(page)
+  await blockObject(page, { key: objectKey(1), reason: 'dmca-1234' })
+  await fillTextInputByName(page, 'reason', 'dmca-5678')
+
+  const restore = await failSidePanelSave(page, {
+    method: 'PUT',
+    path: /^\/api\/objects\/blocklist\/[0-9a-f]{64}$/,
+  })
+  await saveSidePanel(page, 'reason')
+  await expect(page.getByText('Error updating reason')).toBeVisible()
+  // The edit is still there and still counts as a change to save.
+  await expect(page.locator('input[name="reason"]')).toHaveValue('dmca-5678')
+  await expect(page.getByText('1 change')).toBeVisible()
+
+  // Saving again works once the API does.
+  await restore()
+  await saveSidePanel(page, 'reason')
+  await expect(page.getByText('Reason updated')).toBeVisible()
+  await expect(page.getByText('1 change')).toBeHidden()
+  await expect(getRow(page, 'dmca-5678')).toBeVisible()
 })
 
 test('unblock an object from its panel', async ({ page }) => {
