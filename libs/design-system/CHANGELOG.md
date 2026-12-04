@@ -1,5 +1,12 @@
 # Changelog
 
+## 12.1.2
+
+### Patch Changes
+
+- Updated dependencies [06399c8]
+  - @siafoundation/react-icons@0.6.0
+
 ## 12.1.1
 
 ### Patch Changes

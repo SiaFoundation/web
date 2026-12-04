@@ -1,6 +1,6 @@
 {
   "name": "@siafoundation/design-system",
-  "version": "12.1.1",
+  "version": "12.1.2",
   "description": "React-based design system used across Sia apps.",
   "license": "MIT",
   "repository": {
@@ -30,7 +30,7 @@
     "@radix-ui/react-visually-hidden": "^1.2.3",
     "@react-spring/web": "^10.1.2",
     "@siafoundation/react-core": "^8.3.0",
-    "@siafoundation/react-icons": "^0.5.0",
+    "@siafoundation/react-icons": "^0.6.0",
     "@siafoundation/types": "^0.13.0",
     "@siafoundation/units": "^3.8.0",
     "@tailwindcss/container-queries": "^0.1.1",
