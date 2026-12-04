@@ -1,6 +1,9 @@
 import { Page, expect } from '@playwright/test'
 import { clearToasts, step } from '@siafoundation/e2e'
+import { ClusterNodeIndexd } from '@siafoundation/clusterd'
+import { PutQuotaRequest } from '@siafoundation/indexd-types'
 import { getRow } from './table'
+import { getAdmin } from './admin'
 
 export type QuotaValues = {
   key: string
@@ -41,5 +44,17 @@ export const createQuota = step(
     await expect(page.locator('input[name="description"]')).toHaveValue(
       values.description,
     )
+  },
+)
+
+// Creates or updates a quota through the admin API.
+export const setQuota = step(
+  'set quota',
+  async (
+    indexdNode: ClusterNodeIndexd,
+    key: string,
+    quota: PutQuotaRequest,
+  ) => {
+    await getAdmin(indexdNode).quotaUpdate({ params: { key }, data: quota })
   },
 )

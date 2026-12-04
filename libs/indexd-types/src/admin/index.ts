@@ -337,6 +337,8 @@ export const adminConnectKeysRoute = '/apps/connect/keys'
 export type AdminConnectKeysParams = {
   offset?: number
   limit?: number
+  // Only return keys whose pinned data or number of apps exceeds their quota.
+  exceedsquota?: boolean
 }
 export type AdminConnectKeysPayload = void
 export type AdminConnectKeysResponse = ConnectKey[]

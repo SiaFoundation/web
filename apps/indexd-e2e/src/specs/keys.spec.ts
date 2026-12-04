@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test'
 import { fillSelectInputByName, fillTextInputByName } from '@siafoundation/e2e'
-import { afterTest, beforeTest } from '../fixtures/beforeTest'
+import { afterTest, beforeTest, getIndexdNode } from '../fixtures/beforeTest'
 import { navigateToKeys, navigateToQuotas } from '../fixtures/navigate'
 import { createKey } from '../fixtures/keys'
-import { createQuota, e2eQuota } from '../fixtures/quotas'
+import { createQuota, e2eQuota, setQuota } from '../fixtures/quotas'
+import { registerAccount } from '../fixtures/accounts'
 import {
   closeSidePanel,
   confirmDialog,
@@ -12,6 +13,7 @@ import {
   openRow,
   saveSidePanel,
   selectRow,
+  setColumnFilter,
 } from '../fixtures/table'
 
 test.beforeEach(async ({ page }) => {
@@ -113,4 +115,42 @@ test('keep the changes when saving a connect key fails', async ({ page }) => {
   await expect(page.getByText('Key updated')).toBeVisible()
   await expect(page.getByText('1 change')).toBeHidden()
   await expect(getRow(page, 'Edited key')).toBeVisible()
+})
+
+test('filter the connect keys that exceed their quota', async ({ page }) => {
+  const indexdNode = getIndexdNode()
+  const quota = {
+    description: 'Two apps',
+    maxPinnedData: 1e9,
+    totalUses: 2,
+    fundTargetBytes: 1e9,
+  }
+  await setQuota(indexdNode, 'two-apps', quota)
+  const { connectKey } = await registerAccount({
+    indexdNode,
+    quota: 'two-apps',
+    connectKeyDescription: 'Over key',
+  })
+  await registerAccount({ indexdNode, connectKey })
+  // Lowering the quota leaves the key with more apps than it allows.
+  await setQuota(indexdNode, 'two-apps', { ...quota, totalUses: 1 })
+  await registerAccount({ indexdNode, connectKeyDescription: 'Under key' })
+
+  await navigateToKeys(page)
+  await expect(getRow(page, 'Over key')).toBeVisible()
+  await expect(getRow(page, 'Under key')).toBeVisible()
+
+  // The table shows skeleton rows while loading, so wait for the filtered
+  // keys before checking which rows are left.
+  const filtered = page.waitForResponse(
+    /\/api\/apps\/connect\/keys\?.*exceedsquota=true/,
+  )
+  await setColumnFilter(page, 'Quota', 'Exceeds quota')
+  await filtered
+  await expect(getRow(page, 'Over key')).toBeVisible()
+  await expect(getRow(page, 'Under key')).toBeHidden()
+
+  await setColumnFilter(page, 'Quota', 'All')
+  await expect(getRow(page, 'Under key')).toBeVisible()
+  await expect(getRow(page, 'Over key')).toBeVisible()
 })
