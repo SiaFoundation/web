@@ -84,6 +84,35 @@ test('view the accounts of a connect key', async ({ page }) => {
   await expect(getRow(page, accountB.accountKey)).toBeHidden()
 })
 
+test('filter the accounts from a later page', async ({ page }) => {
+  const indexdNode = getIndexdNode()
+  // One more account than fits on a page of 25.
+  const accounts = []
+  for (let i = 0; i < 26; i++) {
+    accounts.push(
+      await registerAccount({ indexdNode, connectKeyDescription: `Key ${i}` }),
+    )
+  }
+  await navigateToAccounts(page)
+  await page.locator('#page-size').selectOption('25')
+  await page.getByRole('button', { name: 'go to next page' }).click()
+  await expect(page.getByRole('button', { name: '26 - 26' })).toBeVisible()
+
+  await page.getByPlaceholder('Filter accounts').click()
+  await page
+    .getByRole('option', { name: 'Accounts filter by connect key' })
+    .click()
+  const dialog = page.getByRole('dialog', {
+    name: 'Filter accounts by connect key',
+  })
+  await fillTextInputByName(page, 'connectKey', accounts[0].connectKey)
+  await dialog.getByRole('button', { name: 'Apply filter' }).click()
+
+  // The filter starts from the first page, which holds the one match.
+  await expect(page.getByRole('button', { name: '1 - 1' })).toBeVisible()
+  await expect(getRow(page, accounts[0].accountKey)).toBeVisible()
+})
+
 test('edit the max pinned data of an account', async ({ page }) => {
   const { accountKey } = await registerAccount({ indexdNode: getIndexdNode() })
   await navigateToAccounts(page)
