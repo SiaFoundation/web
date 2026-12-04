@@ -80,6 +80,8 @@ export function useDataTableParams<
         typeof filtersFn === 'function' ? filtersFn(columnFilters) : filtersFn
       const paramsObj = new URLSearchParams(Array.from(params.entries()))
       paramsObj.set(`${scope}Filters`, JSON.stringify(filters))
+      // The current page may be past the end of the filtered results.
+      paramsObj.set(`${scope}Offset`, '0')
       return new ReadonlyURLSearchParams(paramsObj.toString())
     },
     [params, scope, columnFilters],
@@ -150,6 +152,8 @@ export function useDataTableParams<
         typeof sortsFn === 'function' ? sortsFn(columnSorts) : sortsFn
       const paramsObj = new URLSearchParams(Array.from(params.entries()))
       paramsObj.set(`${scope}Sorts`, JSON.stringify(sorts))
+      // A new sort order changes which rows each page holds.
+      paramsObj.set(`${scope}Offset`, '0')
       router.push(`${pathname}?${paramsObj.toString()}`)
     },
     [router, params, pathname, scope, columnSorts, resetScroll],
