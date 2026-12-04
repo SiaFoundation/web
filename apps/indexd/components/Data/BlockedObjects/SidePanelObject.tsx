@@ -97,9 +97,10 @@ function BlockedObjectPanel({ objectKey }: { objectKey: string }) {
           title: 'Error updating reason',
           body: response.error,
         })
-      } else {
-        triggerSuccessToast({ title: 'Reason updated' })
+        return false
       }
+      triggerSuccessToast({ title: 'Reason updated' })
+      return true
     },
     [objectBlock, objectKey],
   )
