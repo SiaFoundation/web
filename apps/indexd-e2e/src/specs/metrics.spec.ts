@@ -20,6 +20,8 @@ async function expectMetric(page: Page, label: string, value: string) {
 test('metrics show zero on a fresh indexer', async ({ page }) => {
   await navigateToMetrics(page)
   await expectMetric(page, 'Registered Accounts', '0')
+  await expectMetric(page, 'Ready Accounts', '0')
+  await expectMetric(page, 'Pending Funding', '0')
   await expectMetric(page, 'Total Connect Keys', '0')
   await expectMetric(page, 'Active Connect Keys', '0')
   await expectMetric(page, 'Stuck Slabs', '0')
@@ -40,4 +42,19 @@ test('metrics count registered accounts and connect keys', async ({ page }) => {
   await expectMetric(page, 'Active Connect Keys', '2')
   // Both connect keys are on the default quota.
   await expectMetric(page, 'default', '2 active of 2')
+})
+
+test('metrics show registered accounts as pending funding', async ({
+  page,
+}) => {
+  const indexdNode = getIndexdNode()
+  await registerAccount({ indexdNode, connectKeyDescription: 'Key A' })
+  await registerAccount({ indexdNode, connectKeyDescription: 'Key B' })
+
+  await navigateToMetrics(page)
+  await expectMetric(page, 'Active Accounts', '2')
+  // An account is ready once it is funded on 30 hosts, and the cluster has
+  // none, so both are still waiting.
+  await expectMetric(page, 'Ready Accounts', '0')
+  await expectMetric(page, 'Pending Funding', '2')
 })
