@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test'
 import { fillSelectInputByName, fillTextInputByName } from '@siafoundation/e2e'
-import { afterTest, beforeTest } from '../fixtures/beforeTest'
+import { afterTest, beforeTest, getIndexdNode } from '../fixtures/beforeTest'
 import { navigateToKeys, navigateToQuotas } from '../fixtures/navigate'
 import { createKey } from '../fixtures/keys'
-import { createQuota, e2eQuota } from '../fixtures/quotas'
+import { createQuota, e2eQuota, setQuota } from '../fixtures/quotas'
+import { registerAccount } from '../fixtures/accounts'
 import {
   closeSidePanel,
   confirmDialog,
@@ -11,6 +12,7 @@ import {
   openRow,
   saveSidePanel,
   selectRow,
+  setColumnFilter,
 } from '../fixtures/table'
 
 test.beforeEach(async ({ page }) => {
@@ -86,4 +88,36 @@ test('delete a connect key', async ({ page }) => {
   await expect(page.getByText('Deleted 1 key')).toBeVisible()
   await expect(getRow(page, 'E2E key')).toBeHidden()
   await expect(page.getByText('There are no keys yet.')).toBeVisible()
+})
+
+test('filter the connect keys that exceed their quota', async ({ page }) => {
+  const indexdNode = getIndexdNode()
+  const quota = {
+    description: 'Two apps',
+    maxPinnedData: 1e9,
+    totalUses: 2,
+    fundTargetBytes: 1e9,
+  }
+  await setQuota(indexdNode, 'two-apps', quota)
+  const { connectKey } = await registerAccount({
+    indexdNode,
+    quota: 'two-apps',
+    connectKeyDescription: 'Over key',
+  })
+  await registerAccount({ indexdNode, connectKey })
+  // Lowering the quota leaves the key with more apps than it allows.
+  await setQuota(indexdNode, 'two-apps', { ...quota, totalUses: 1 })
+  await registerAccount({ indexdNode, connectKeyDescription: 'Under key' })
+
+  await navigateToKeys(page)
+  await expect(getRow(page, 'Over key')).toBeVisible()
+  await expect(getRow(page, 'Under key')).toBeVisible()
+
+  await setColumnFilter(page, 'Quota', 'Exceeds quota')
+  await expect(getRow(page, 'Under key')).toBeHidden()
+  await expect(getRow(page, 'Over key')).toBeVisible()
+
+  await setColumnFilter(page, 'Quota', 'All')
+  await expect(getRow(page, 'Under key')).toBeVisible()
+  await expect(getRow(page, 'Over key')).toBeVisible()
 })
