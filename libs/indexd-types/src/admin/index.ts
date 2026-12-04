@@ -455,6 +455,10 @@ export type AdminStatsAccountsPayload = void
 export type AdminStatsAccountsResponse = {
   registered: number
   active: number
+  // Active accounts funded on enough distinct hosts to be ready.
+  ready: number
+  // Active accounts awaiting funding on enough distinct hosts.
+  pendingFunding: number
   pinnedData: number
   pinnedSize: number
 }

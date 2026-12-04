@@ -36,6 +36,14 @@ export function MetricsAccounts() {
             value={<Skeleton className="h-5 w-[150px]" />}
           />
           <InfoRow
+            label="Ready Accounts"
+            value={<Skeleton className="h-5 w-[150px]" />}
+          />
+          <InfoRow
+            label="Pending Funding"
+            value={<Skeleton className="h-5 w-[150px]" />}
+          />
+          <InfoRow
             label="Pinned Data"
             value={<Skeleton className="h-5 w-[150px]" />}
           />
@@ -55,6 +63,14 @@ export function MetricsAccounts() {
           <InfoRow
             label="Active Accounts"
             value={stats.active.toLocaleString()}
+          />
+          <InfoRow
+            label="Ready Accounts"
+            value={stats.ready.toLocaleString()}
+          />
+          <InfoRow
+            label="Pending Funding"
+            value={stats.pendingFunding.toLocaleString()}
           />
           <InfoRow
             label="Pinned Data"
