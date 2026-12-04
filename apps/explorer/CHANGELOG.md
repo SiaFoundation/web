@@ -1,5 +1,13 @@
 # explorer
 
+## 0.44.1
+
+### Patch Changes
+
+- Updated dependencies [06399c8]
+  - @siafoundation/react-icons@0.6.0
+  - @siafoundation/design-system@12.1.2
+
 ## 0.44.0
 
 ### Minor Changes
