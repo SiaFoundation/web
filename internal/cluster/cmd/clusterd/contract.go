@@ -343,11 +343,14 @@ func setupV2Contracts(nm *nodes.Manager, e *api.Client, w *swallet, cm *chain.Ma
 
 	fc3FinalRev := fc3
 	fc3FinalRev.RevisionNumber = types.MaxRevisionNumber
-	renewal, _ := proto4.RenewContract(fc3FinalRev, proto4.HostPrices{}, hostAddr, proto4.RPCRenewContractParams{
+	renewal, _, err := proto4.RenewContract(fc3FinalRev, proto4.HostPrices{}, hostAddr, proto4.RPCRenewContractParams{
 		ProofHeight: fc3FinalRev.ProofHeight,
 		Allowance:   fc3FinalRev.RenterOutput.Value,
 		Collateral:  fc3FinalRev.HostOutput.Value,
 	})
+	if err != nil {
+		return fmt.Errorf("Failed to create renewal: %w", err)
+	}
 	fcOut := (renewal.NewContract.RenterOutput.Value).Add(renewal.NewContract.HostOutput.Value).Add(cm.TipState().V2FileContractTax(renewal.NewContract)).Sub(renewal.RenterRollover).Sub(renewal.HostRollover)
 	{
 		cs := cm.TipState()
