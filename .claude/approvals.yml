@@ -1,0 +1,80 @@
+# Claude Approvals policy: how many reviews a pull request into main needs,
+# read by the "Claude Approvals" check. Every rule whose paths match a changed
+# file applies, and the strictest wins.
+#
+# A review is either an approval from a person with write access who is not
+# an author (someone who wrote, committed or pushed to the pull request, or
+# opened it), or a passing Claude code review. When Claude's review counts,
+# Claude also approves on GitHub.
+version: 1
+locals:
+  reviewers: [humans, "!pr/authors"]
+  one_review:
+    verdict: { claude: comments, seats: [{ count: 1, from: "@reviewers" }] }
+    override:
+      - { if: "claude/code_review = pass", verdict: { claude: approves, seats: 0 } }
+  two_reviews:
+    verdict: { claude: comments, seats: [{ count: 2, from: "@reviewers" }] }
+    override:
+      - { if: "claude/code_review = pass", verdict: { claude: approves, seats: [{ count: 1, from: "@reviewers" }] } }
+  one_review_paths:
+    # Docs, changesets and each package's AGENTS.md.
+    - "**/*.md"
+    # Tests, snapshots, fixtures and mocks, the e2e apps and their shared
+    # code, and the local test cluster they run against.
+    - "**/*.{spec,test}.{ts,tsx}"
+    - "**/*_test.go"
+    - "**/{__snapshots__,__mocks__,mocks,fixtures}/**"
+    - "apps/*-e2e/**"
+    - "libs/{e2e,clusterd}/**"
+    - "internal/cluster/**"
+rules:
+  # Claude rates each change low or high risk (.claude/classifiers/
+  # change_risk). A rating that has not come back counts as high.
+  - purpose: "Code, scripts, CI and config take one review when Claude rates them low risk, and two otherwise."
+    paths: ["**", "!@one_review_paths"]
+    verdict: { claude: comments, seats: [{ count: 2, from: "@reviewers" }] }
+    # Anyone with write access, the author too, can dismiss a Claude finding
+    # by resolving its thread, so a finding rightly left to a follow-up does
+    # not hold the pull request.
+    findings: { resolution: { claude/code_review: humans } }
+    reuse:
+      seats: "claude/diff <= same_intent"
+      repo/change_risk: "claude/diff <= same_intent"
+    override:
+      - { if: "repo/change_risk = low AND claude/code_review = pass", verdict: { claude: approves, seats: 0 } }
+      - { if: "claude/code_review = pass", verdict: { claude: approves, seats: [{ count: 1, from: "@reviewers" }] } }
+      - { if: "repo/change_risk = low", verdict: { seats: [{ count: 1, from: "@reviewers" }] } }
+
+  - purpose: "Docs and tests take one review."
+    paths: ["@one_review_paths"]
+    use: ["@one_review"]
+    findings: { resolution: { claude/code_review: humans } }
+    reuse: { seats: "claude/diff <= same_intent" }
+
+  # The Go SDK, built to WASM for @siafoundation/sdk, derives keys and
+  # addresses from a seed phrase, encodes and signs transactions, and encodes
+  # the host protocol's RPCs. walletd's sign*.ts files sign transactions with
+  # a seed or a Ledger. A mistake in either can send coins to an address
+  # nobody can spend from, or sign something other than what the user saw,
+  # and a broadcast transaction cannot be taken back.
+  - purpose: "Key derivation, transaction signing and the host protocol encoding take two reviews, whatever Claude rates them."
+    paths: ["sdk/**", "apps/walletd/lib/sign*.ts", "!@one_review_paths"]
+    use: ["@two_reviews"]
+    reuse: { seats: "claude/diff <= same_intent" }
+
+  # The policy that decides every other merge, and the classifier it reads.
+  # A passing Claude review counts as one of the two whatever Claude rates
+  # the change. No reuse, so a push that changes one of these files asks for
+  # the reviews again.
+  - purpose: "The review rules and the root agent instructions take two reviews."
+    paths: ["**/.claude/**", "**/REVIEW.md", "AGENTS.md", "CLAUDE.md", "**/.gitattributes", "**/.gitmodules", "**/CODEOWNERS"]
+    nested: inherit
+    use: ["@two_reviews"]
+
+  # Without this, the findings lists above would let anyone with write
+  # access, the author too, turn a failed Claude review of a change to the
+  # review rules into a pass by resolving its threads.
+  - purpose: "Nobody can dismiss a Claude finding on the review rules by resolving its thread."
+    paths: ["**/.claude/**", "**/REVIEW.md", "AGENTS.md", "CLAUDE.md", "**/.gitattributes", "**/.gitmodules", "**/CODEOWNERS"]
+    findings: { resolution: nobody }

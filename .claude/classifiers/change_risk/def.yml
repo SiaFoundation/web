@@ -1,0 +1,5 @@
+version: 1
+description: "Does this code change need one review or two?"
+model: sonnet
+outputs:
+  risk: { type: ordinal, values: [low, high] }
