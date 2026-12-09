@@ -12,6 +12,10 @@ An Nx monorepo of the user interfaces for the Sia daemons (`apps/`) and the Type
 
 A change to what an app does comes with an end-to-end test in its `apps/<app>-e2e` project that fails without the change and passes with it.
 
+## Scripts
+
+Repo scripts are TypeScript run by Bun, in `scripts/`, wired into `package.json` and tested with `bun test`. They shell out with `Bun.$`. Do not add shell scripts. The existing `.sh` files move over when someone next changes them.
+
 ## Commits
 
 Conventional commits, scoped to the project they change, such as `feat(indexd): add object blocking`.

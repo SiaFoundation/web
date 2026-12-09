@@ -55,20 +55,36 @@ jobs:
       - name: Publish to NPM and create GitHub releases
         id: changesets_release
         if: steps.changesets.outputs.has-changesets == 'false'
+        # The reconcile step below decides whether the release succeeded.
+        continue-on-error: true
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           publish-script: bun run release
+        env:
+          # npm writes one debug log per command, and the publish runs one
+          # npm info per package before it publishes. The default of 10 would
+          # delete the publish logs the next step reads.
+          NPM_CONFIG_LOGS_MAX: '200'
+      # npm reports a refused trusted publishing exchange only as ENEEDAUTH.
+      # The registry's reason is in npm's debug log.
+      - name: Show npm trusted publishing errors
+        if: steps.changesets_release.outcome == 'failure'
+        run: grep -h -E 'verbose cwd|oidc' ~/.npm/_logs/*-debug-*.log || true
+      # Runs whenever a publish was attempted, including a failed one, so one
+      # failed package does not hold back tags and releases for the rest.
+      - name: Tag and release versions that are out
+        id: reconcile
+        if: ${{ !cancelled() && steps.changesets_release.outcome != 'skipped' }}
+        run: bun run release:reconcile
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Release Go modules
-        # If a release was published, release the Go modules
-        if: steps.changesets_release.outputs.published == 'true'
+        if: ${{ !cancelled() && steps.reconcile.outputs.go-release == 'true' }}
         uses: peter-evans/repository-dispatch@ff45666b9427631e3450c54a1bcbee4d9ff4d7c0 # v3.0.0
         with:
           token: ${{ secrets.PAT_REPOSITORY_DISPATCH }}
           repository: siafoundation/web
           event-type: release-go
-      - name: Check release tags were pushed
-        if: steps.changesets.outputs.has-changesets == 'false'
-        run: ./scripts/check-release-tags.sh
   release-docker:
     runs-on: ubuntu-latest
     steps:

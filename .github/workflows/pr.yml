@@ -37,11 +37,11 @@ jobs:
       - name: Test TypeScript
         shell: bash
         run: nx affected --target=test --parallel=5
-      # The Cloudflare deploy script belongs to no Nx project, so nx affected never runs
-      # its tests.
-      - name: Test the Cloudflare deploy script
+      # The scripts in scripts/ belong to no Nx project, so nx affected never runs
+      # their tests.
+      - name: Test the repo scripts
         shell: bash
-        run: bun test scripts/cloudflare
+        run: bun test scripts
       - name: Build
         shell: bash
         run: nx affected --target=build --configuration=production --parallel=5
