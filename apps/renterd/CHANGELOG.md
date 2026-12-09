@@ -1,5 +1,15 @@
 # renterd
 
+## 0.89.1
+
+### Patch Changes
+
+- 5d6d690: Updated Next.js to 16.4.6.
+- Updated dependencies [436c43c]
+- Updated dependencies [06399c8]
+  - @siafoundation/design-system@12.1.2
+  - @siafoundation/react-icons@0.6.0
+
 ## 0.89.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # @siafoundation/react-icons
 
+## 0.6.0
+
+### Minor Changes
+
+- 06399c8: Added BanIcon.
+
 ## 0.5.0
 
 ### Minor Changes

@@ -1,5 +1,19 @@
 # @siafoundation/indexd-react
 
+## 0.12.0
+
+### Minor Changes
+
+- 06399c8: Added the object blocklist and object accounts APIs.
+
+### Patch Changes
+
+- Updated dependencies [06399c8]
+- Updated dependencies [a44bcd1]
+- Updated dependencies [fbcb025]
+- Updated dependencies [9235602]
+  - @siafoundation/indexd-types@0.18.0
+
 ## 0.11.0
 
 ### Minor Changes

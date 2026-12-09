@@ -1,5 +1,33 @@
 # indexd
 
+## 0.20.0
+
+### Minor Changes
+
+- a44bcd1: Added ready and pending funding accounts to the metrics page.
+- fbcb025: Added a filter for the connect keys that exceed their quota.
+- abf4e4a: Added total spent and account funding to the hosts list and host panel, and unpinned sectors, lost sectors, and when the host became stuck to the host panel. The QUIC and SiaMux usability checks are now labeled.
+- 8d331d3: Added pinned size to connect keys, and a severity filter to alerts.
+- f3de3ad: Added contract tax, locked and remaining allowance, stuck and unrecoverable slabs, and active connect keys to the metrics page, and tightened the spacing between metrics.
+- 06399c8: Added a blocked objects page for blocking and unblocking objects by key, editing the reason, and seeing which accounts pinned an object.
+
+### Patch Changes
+
+- 436c43c: Fixed data tables staying on a later page after a filter or sort change, which could show an empty page.
+- 729955f: Fixed the filters in the hosts Usable and Blocked column headers and the contracts Status column header, which were not shown. The Usable filter defaults to usable hosts, matching the hosts list.
+- ea14f56: Fixed side panels treating changes as saved when saving failed.
+- 5d6d690: Updated Next.js to 16.4.6.
+- Updated dependencies [436c43c]
+- Updated dependencies [06399c8]
+- Updated dependencies [a44bcd1]
+- Updated dependencies [fbcb025]
+- Updated dependencies [9235602]
+- Updated dependencies [06399c8]
+  - @siafoundation/design-system@12.1.2
+  - @siafoundation/indexd-types@0.18.0
+  - @siafoundation/indexd-react@0.12.0
+  - @siafoundation/react-icons@0.6.0
+
 ## 0.19.0
 
 ### Minor Changes
