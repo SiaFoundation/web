@@ -57,6 +57,8 @@ jobs:
           token: ${{ secrets.PAT_REPOSITORY_DISPATCH }}
           repository: siafoundation/web
           event-type: release-go
+      - name: Check release tags were pushed
+        run: ./scripts/check-release-tags.sh
   release-docker:
     runs-on: ubuntu-latest
     steps:
