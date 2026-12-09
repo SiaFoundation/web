@@ -1,5 +1,13 @@
 # Changelog
 
+## 12.1.2
+
+### Patch Changes
+
+- 436c43c: Fixed data tables staying on a later page after a filter or sort change, which could show an empty page.
+- Updated dependencies [06399c8]
+  - @siafoundation/react-icons@0.6.0
+
 ## 12.1.1
 
 ### Patch Changes
