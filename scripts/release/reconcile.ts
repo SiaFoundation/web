@@ -3,9 +3,11 @@
  * still missing.
  *
  * For every workspace package's current version that is out, meaning the package is
- * private or the version is on npm, it makes sure the version has a git tag on origin,
- * on the commit that set the version, and a GitHub release whose notes come from the
- * package's CHANGELOG.md. It then sets the `go-release` output when an app with a Go
+ * private or the version is on npm, it makes sure the version has a git tag on origin
+ * and a GitHub release whose notes come from the package's CHANGELOG.md. A new tag goes
+ * on HEAD, as changesets does. GitHub refuses a workflow token's tag on an older commit
+ * whose workflow files differ from the default branch's, so the commit that set the
+ * version is not always taggable. It then sets the `go-release` output when an app with a Go
  * module has a tagged version whose Go module tag is missing, so the workflow can start
  * the Go module release.
  *
@@ -23,7 +25,7 @@
  *   bun run release:reconcile            finish what is missing, fail on what it can't
  *   DRY_RUN=1 bun run release:reconcile  print what it would do and change nothing
  */
-import { $, ShellError } from 'bun'
+import { $ } from 'bun'
 import { appendFileSync } from 'node:fs'
 
 type WorkspacePackage = {
@@ -92,16 +94,12 @@ async function finishRelease(
   dryRun: boolean,
 ): Promise<void> {
   if (!tagged) {
-    const versionLine = '-G"version": '
-    const commit = (
-      await $`git log -1 --format=%H ${versionLine} HEAD -- ${pkg.dir}/package.json`.text()
-    ).trim()
     if (dryRun) {
-      console.log(`would tag ${tag} at ${commit.slice(0, 9)}`)
+      console.log(`would tag ${tag}`)
     } else {
       // changesets tags locally before it pushes, so a failed push leaves the tag here.
       if (!(await succeeds($`git rev-parse -q --verify refs/tags/${tag}`))) {
-        await $`git tag ${tag} ${commit}`
+        await $`git tag ${tag} HEAD`
       }
       await $`git push --quiet origin refs/tags/${tag}`
       console.log(`tagged ${tag}`)
@@ -152,7 +150,7 @@ async function main() {
       }
     } catch (error) {
       const detail =
-        error instanceof ShellError
+        error instanceof $.ShellError
           ? error.stderr.toString().trim()
           : String(error)
       errors.push(`${tag}: ${detail}`)
