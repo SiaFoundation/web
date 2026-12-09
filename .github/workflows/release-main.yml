@@ -43,25 +43,21 @@ jobs:
       # this step will be skipped because no publish script is specified.
       - name: Update release pull request
         id: changesets
-        uses: changesets/action@63a615b9cd06ba9a3e6d13796c7fbcb080a60a0b # v1.8.0
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          commit: 'chore: release packages'
-          version: bun run version
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: 'chore: release packages'
+          version-script: bun run version
       - name: Replace src code with dists for publishing
-        if: steps.changesets.outputs.hasChangesets == 'false'
+        if: steps.changesets.outputs.has-changesets == 'false'
         run: ./scripts/replace-src-with-dists-for-publishing.sh
       # If no changesets were detected in the PR prep step then we are in
       # release/publish mode. Check for and publish any new versions to NPM.
       - name: Publish to NPM and create GitHub releases
         id: changesets_release
-        if: steps.changesets.outputs.hasChangesets == 'false'
-        uses: changesets/action@63a615b9cd06ba9a3e6d13796c7fbcb080a60a0b # v1.8.0
+        if: steps.changesets.outputs.has-changesets == 'false'
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          publish: bun run release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          publish-script: bun run release
       - name: Release Go modules
         # If a release was published, release the Go modules
         if: steps.changesets_release.outputs.published == 'true'
