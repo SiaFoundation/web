@@ -139,7 +139,7 @@ async function main() {
         continue
       }
       await finishRelease(pkg, tag, tagged, dryRun)
-      // release-go.sh exports an app into the Go module named after it at the repo
+      // The Go module release exports an app into the Go module named after it at the repo
       // root and tags it <name>/v<version>.
       if (
         pkg.private &&
