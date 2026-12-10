@@ -13,6 +13,7 @@
     "cf": "bun scripts/cloudflare/cli.ts",
     "clean": "bunx rimraf dist apps/*/node_modules libs/*/node_modules apps/*/.next .nx playwright-report && nx reset && bun i",
     "release": "changeset publish",
+    "release:go": "bun scripts/release/go.ts",
     "release:reconcile": "bun scripts/release/reconcile.ts",
     "sort": "bunx sort-package-json && find apps libs -type f -name package.json -depth 2 -execdir bunx sort-package-json \\;",
     "start": "nx serve",

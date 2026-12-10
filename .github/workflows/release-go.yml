@@ -25,7 +25,7 @@ jobs:
           bun_version: 1.4.4
           go_version: 1.24.3
       - name: Release
-        run: ./scripts/release-go.sh
+        run: bun run release:go
       # Pushes only the Go module tags. Each tag points at the export commit,
       # which the Go module proxy serves from the tag alone. The default
       # branch's rules accept changes only through pull requests, so the export

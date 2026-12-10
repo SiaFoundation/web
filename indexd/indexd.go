@@ -8,6 +8,9 @@ import (
 	"go.sia.tech/web/internal/nextjs"
 )
 
+// assets holds the exported UI only in tagged versions of this module. On main
+// it holds a placeholder, so Handler panics there.
+//
 //go:embed all:assets/*
 var assets embed.FS
 

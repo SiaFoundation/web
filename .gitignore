@@ -70,3 +70,11 @@ bin/
 # playwright
 /playwright-report
 .github/instructions/nx.instructions.md
+
+# The Go module release exports each UI into its module's assets folder and
+# commits it only on the version tag.
+/hostd/assets/*
+/renterd/assets/*
+/walletd/assets/*
+/indexd/assets/*
+!/*/assets/.gitkeep
