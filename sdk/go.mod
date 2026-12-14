@@ -3,8 +3,8 @@ module go.sia.tech/web/sdk
 go 1.26.0
 
 require (
-	go.sia.tech/core v0.22.0
-	go.sia.tech/coreutils v0.25.4
+	go.sia.tech/core v0.22.1
+	go.sia.tech/coreutils v0.25.5
 )
 
 require (
