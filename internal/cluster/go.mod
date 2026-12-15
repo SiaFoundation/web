@@ -5,8 +5,8 @@ go 1.27.0
 require (
 	github.com/fergusstrange/embedded-postgres v1.34.0
 	go.sia.tech/cluster v0.1.9-0.20261208172240-65e13488f327
-	go.sia.tech/core v0.22.0
-	go.sia.tech/coreutils v0.25.5
+	go.sia.tech/core v0.22.1
+	go.sia.tech/coreutils v0.25.6
 	go.sia.tech/explored v1.0.0-beta.1.0.20261208171025-e3da64606bcc
 	go.uber.org/zap v1.28.0
 )
@@ -49,7 +49,7 @@ require (
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/xi2/xz v0.0.0-20171230120015-48954b6210f8 // indirect
-	go.etcd.io/bbolt v1.5.0 // indirect
+	go.etcd.io/bbolt v1.5.1 // indirect
 	go.sia.tech/gofakes3 v0.0.5 // indirect
 	go.sia.tech/hostd/v2 v2.13.1-0.20261208120857-471ed611514d // indirect
 	go.sia.tech/indexd v0.6.6-0.20261208165423-94744e2dade5 // indirect
