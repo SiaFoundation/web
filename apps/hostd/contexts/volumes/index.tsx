@@ -58,7 +58,7 @@ function useVolumesMain() {
   const { datasetFiltered, datasetPage } = useClientFilteredDataset({
     dataset,
     filters,
-    sortField,
+    sortField: sortField === 'id' ? 'sortId' : sortField,
     sortDirection,
     offset,
     limit,
