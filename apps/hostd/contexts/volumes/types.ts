@@ -3,6 +3,8 @@ import BigNumber from 'bignumber.js'
 
 export type VolumeData = {
   id: string
+  // numeric copy of id used for sorting, so that 2 sorts before 10
+  sortId: number
   localPath: string
   usedSectors: number
   totalSectors: number

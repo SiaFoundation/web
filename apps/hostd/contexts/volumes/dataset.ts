@@ -26,6 +26,7 @@ export function useDataset({
 function getFields(c: VolumeMeta): VolumeData {
   return {
     id: String(c.id),
+    sortId: c.id,
     localPath: c.localPath,
     usedSectors: c.usedSectors,
     usedBytes: new BigNumber(c.usedSectors).times(MiBToBytes(4)).toNumber(),
